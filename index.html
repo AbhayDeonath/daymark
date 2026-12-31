@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="description" content="Daymark — a calm space to build small habits and track your progress.">
+  <title>Daymark — Your daily space</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#today" data-go="today" aria-label="Daymark home">
+        <span class="brand-mark"><i data-lucide="leaf"></i></span>
+        <span>daymark</span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Pages">
+        <button class="nav-link active" type="button" data-view="today">
+          <i data-lucide="layout-dashboard"></i><span>Overview</span>
+        </button>
+        <button class="nav-link" type="button" data-view="habits">
+          <i data-lucide="list-checks"></i><span>All habits</span>
+        </button>
+        <button class="nav-link" type="button" data-view="calendar">
+          <i data-lucide="calendar-days"></i><span>Calendar</span>
+        </button>
+        <button class="nav-link" type="button" data-view="insights">
+          <i data-lucide="chart-no-axes-column-increasing"></i><span>Insights</span>
+        </button>
+        <button class="nav-link" id="backup-button" type="button" aria-label="Backup and restore data"
+          title="Backup and restore">
+          <i data-lucide="cloud-download"></i><span>Backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <i data-lucide="sprout"></i>
+          <p>Small steps, repeated daily, create meaningful change.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-button" type="button" aria-label="Open navigation">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          Daymark <span>/</span> <strong id="breadcrumb-current">Overview</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="today-label" id="top-date"></span>
+          <button class="icon-button profile-top-button" id="profile-button" type="button" data-go="space"
+            aria-label="Open your profile" title="Your Space">
+            <i data-lucide="user-round" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- HOME / OVERVIEW -->
+      <section class="page" id="today-view">
+        <section class="welcome-hero" aria-labelledby="home-title">
+          <div class="welcome-copy">
+            <p class="eyebrow" id="greeting">A FRESH START</p>
+            <h1 id="home-title">Hello, <span id="hero-name">there</span>.</h1>
+            <p>Make a little progress today. Your small promises to yourself are worth keeping.</p>
+          </div>
+          <div class="welcome-mark" aria-hidden="true"><i data-lucide="sun-medium"></i></div>
+        </section>
+
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR DAILY OVERVIEW</p>
+            <h1>Today at a glance</h1>
+            <p class="subheading" id="full-date"></p>
+          </div>
+          <div class="heading-actions">
+            <label class="date-control" for="selected-date">
+              <i data-lucide="calendar-days"></i>
+              <input id="selected-date" type="date" aria-label="Choose a date">
+            </label>
+            <button class="today-button" id="jump-today" type="button">Today</button>
+            <button class="primary-button" id="add-habit" type="button"><i data-lucide="plus"></i>Add habit</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>Daily progress</span><span class="stat-icon"><i data-lucide="target"></i></span>
+            </div>
+            <div class="stat-value" id="progress-value">0%</div>
+            <div class="progress-track"><span id="progress-fill"></span></div>
+            <small id="progress-caption">0 of 0 habits completed</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Best current streak</span><span class="stat-icon"><i
+                  data-lucide="flame"></i></span></div>
+            <div class="stat-value"><span id="streak-value">0</span><span class="stat-unit"> days</span></div>
+            <small>Across your active habits</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Habits scheduled</span><span class="stat-icon"><i
+                  data-lucide="calendar-check"></i></span></div>
+            <div class="stat-value"><span id="today-count">0</span></div>
+            <small>For the selected day</small>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Your habits</h2>
+                <p>One check at a time.</p>
+              </div>
+              <span class="quiet-tag">DAILY CHECK-IN</span>
+            </div>
+            <div class="habit-list" id="today-habits"></div>
+            <div class="empty-state" id="empty-today">
+              <div class="empty-icon"><i data-lucide="sprout"></i></div>
+              <h3>A fresh page</h3>
+              <p>You don't have any habits scheduled for this day yet.</p>
+              <button class="primary-button" id="empty-add" type="button"><i data-lucide="plus"></i>Add your first
+                habit</button>
+            </div>
+          </section>
+
+          <section class="panel week-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>This week</h2>
+                <p>Your check-in rhythm.</p>
+              </div>
+              <span class="stat-icon"><i data-lucide="chart-no-axes-column"></i></span>
+            </div>
+            <div class="week-chart" id="week-chart" aria-label="Weekly habit check-ins"></div>
+            <div class="week-footer">
+              <span><span class="legend-dot"></span>Completed habits</span>
+              <strong><span id="week-value">0</span> <span id="week-total">0 check-ins</span></strong>
+            </div>
+          </section>
+        </div>
+
+        <div class="feature-grid">
+          <section class="panel weekly-goals-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Weekly goals</h2>
+                <p>Small targets for your active habits.</p>
+              </div>
+              <span class="stat-icon"><i data-lucide="target"></i></span>
+            </div>
+            <div id="weekly-goals-list" class="weekly-goals-list"></div>
+            <div class="empty-inline" id="empty-weekly-goals">Set a weekly goal when you create or edit a habit.</div>
+          </section>
+
+          <section class="panel daily-notes-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Daily notes</h2>
+                <p id="daily-note-date">A thought about your day.</p>
+              </div>
+              <span class="stat-icon"><i data-lucide="notebook-pen"></i></span>
+            </div>
+            <label class="sr-only" for="daily-note-input">Daily note</label>
+            <textarea id="daily-note-input" class="field-input daily-note-input" maxlength="500"
+              placeholder="Write a quick note about your day..."></textarea>
+            <div class="note-footer">
+              <span id="daily-note-count">0 / 500</span>
+              <div class="note-actions">
+                <button class="secondary-button" id="clear-daily-note" type="button">Clear</button>
+                <button class="primary-button" id="save-daily-note" type="button"><i data-lucide="check"></i>Save
+                  note</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="bottom-note"><i data-lucide="heart"></i> Progress over perfection. Keep showing up for yourself.
+        </div>
+      </section>
+
+      <!-- ALL HABITS -->
+      <section class="page hidden" id="habits-view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR ROUTINES</p>
+            <h1>All habits</h1>
+            <p class="subheading">Create, organise and keep track of your routines.</p>
+          </div>
+          <button class="primary-button" id="add-habit-two" type="button"><i data-lucide="plus"></i>Add habit</button>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box" for="habit-search"><i data-lucide="search"></i><input id="habit-search"
+              type="search" placeholder="Search your habits..." autocomplete="off"></label>
+          <select id="habit-filter" aria-label="Filter habits">
+            <option value="all">All habits</option>
+            <option value="active">Active habits</option>
+            <option value="archived">Archived habits</option>
+          </select>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Your habit list</h2>
+              <p>Manage your routines in one place.</p>
+            </div>
+            <span class="quiet-tag">MY ROUTINES</span>
+          </div>
+          <div class="habit-list all-habits-list" id="all-habits"></div>
+          <div class="empty-state" id="empty-all">
+            <div class="empty-icon"><i data-lucide="list-plus"></i></div>
+            <h3>No habits found</h3>
+            <p>Try another search or create a new habit to get started.</p>
+            <button class="primary-button" id="empty-add-all" type="button"><i data-lucide="plus"></i>Add habit</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="page hidden" id="calendar-view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR ACTIVITY</p>
+            <h1>Calendar</h1>
+            <p class="subheading">Look back at the small steps you've taken.</p>
+          </div>
+        </div>
+
+        <section class="panel calendar-panel">
+          <div class="calendar-toolbar">
+            <div>
+              <p class="eyebrow">MONTHLY OVERVIEW</p>
+              <h2 id="calendar-month-label">December 2026</h2>
+            </div>
+            <div class="calendar-navigation">
+              <button class="icon-button" id="calendar-prev" type="button" aria-label="Previous month"><i
+                  data-lucide="chevron-left"></i></button>
+              <button class="secondary-button calendar-today-button" id="calendar-today" type="button">Today</button>
+              <button class="icon-button" id="calendar-next" type="button" aria-label="Next month"><i
+                  data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" aria-label="Monthly activity calendar"></div>
+          <div class="calendar-legend">
+            <span><i class="legend-swatch complete"></i>Complete</span>
+            <span><i class="legend-swatch partial"></i>Partial</span>
+            <span><i class="legend-swatch missed"></i>Missed</span>
+            <span><i class="legend-swatch rest"></i>Rest day</span>
+          </div>
+        </section>
+
+        <section class="panel calendar-detail-panel">
+          <div class="panel-heading">
+            <div>
+              <h2 id="calendar-selected-title">Selected day</h2>
+              <p id="calendar-selected-summary">Choose a date to see its activity.</p>
+            </div>
+            <button class="primary-button" id="calendar-open-day" type="button">Open day</button>
+          </div>
+          <div id="calendar-day-habits" class="calendar-day-habits"></div>
+          <div id="calendar-day-note" class="calendar-day-note hidden"></div>
+        </section>
+      </section>
+
+      <!-- INSIGHTS -->
+      <section class="page hidden" id="insights-view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR PROGRESS</p>
+            <h1>Insights</h1>
+            <p class="subheading">A little perspective on the consistency you're building.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid insights-stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>Total check-ins</span><span class="stat-icon"><i
+                  data-lucide="check-check"></i></span></div>
+            <div class="stat-value" id="total-checkins">0</div><small>All completed habit entries</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Active habits</span><span class="stat-icon"><i
+                  data-lucide="activity"></i></span></div>
+            <div class="stat-value" id="active-count">0</div><small>Routines you're currently tracking</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Current streak</span><span class="stat-icon"><i data-lucide="flame"></i></span>
+            </div>
+            <div class="stat-value"><span id="current-streak">0</span><span class="stat-unit"> days</span></div>
+            <small>Best ongoing streak across active habits</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Longest streak</span><span class="stat-icon"><i data-lucide="trophy"></i></span>
+            </div>
+            <div class="stat-value"><span id="best-streak">0</span><span class="stat-unit"> days</span></div><small>Your
+              best run so far</small>
+          </article>
+        </div>
+
+        <section class="panel insight-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Habit consistency</h2>
+              <p>Completion rate over the last 30 days.</p>
+            </div>
+            <span class="quiet-tag">LAST 30 DAYS</span>
+          </div>
+          <div id="performance-list"></div>
+          <div class="empty-state" id="empty-insights">
+            <div class="empty-icon"><i data-lucide="chart-no-axes-combined"></i></div>
+            <h3>Your progress will appear here</h3>
+            <p>Add a habit and start checking in to see your consistency.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- YOUR SPACE / PROFILE -->
+      <section class="page hidden" id="space-view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">A SPACE THAT'S YOURS</p>
+            <h1>Your Space</h1>
+            <p class="subheading">A little introduction to the person behind the habits.</p>
+          </div>
+        </div>
+
+        <div class="profile-layout">
+          <section class="profile-card" aria-label="Profile preview">
+            <div class="profile-avatar-large" aria-label="Anonymous profile icon"><i data-lucide="user-round"
+                aria-hidden="true"></i></div>
+            <h2 id="profile-display-name">Your name</h2>
+            <p class="profile-age" id="profile-display-age">Age not added</p>
+            <p class="profile-bio" id="profile-display-bio">Your bio will appear here. Add a few words about yourself.
+            </p>
+          </section>
+
+          <section class="profile-form-panel">
+            <div class="profile-form-heading">
+              <h2>Edit your profile</h2>
+              <p>Your details are saved in this browser and used to personalise your home page.</p>
+            </div>
+            <form id="profile-form">
+              <label class="field-label" for="profile-name">Name</label>
+              <input class="field-input" id="profile-name" name="name" type="text" maxlength="40"
+                placeholder="What should we call you?" autocomplete="name" required>
+
+              <label class="field-label" for="profile-age">Age <span class="field-hint">(optional)</span></label>
+              <input class="field-input" id="profile-age" name="age" type="number" min="1" max="120" inputmode="numeric"
+                placeholder="Your age">
+
+              <label class="field-label" for="profile-bio">Bio <span class="field-hint">(optional)</span></label>
+              <textarea class="field-input profile-textarea" id="profile-bio" name="bio" maxlength="240"
+                placeholder="A few words about yourself..."></textarea>
+
+              <div class="profile-form-actions">
+                <button class="secondary-button" id="profile-reset" type="button">Reset changes</button>
+                <button class="primary-button" type="submit"><i data-lucide="check"></i>Save profile</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT HABIT DIALOG -->
+  <dialog class="modal" id="habit-dialog" aria-labelledby="dialog-title">
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">BUILD YOUR ROUTINE</p>
+        <h2 id="dialog-title">Add a habit</h2>
+      </div>
+      <button class="icon-button" id="close-dialog" type="button" aria-label="Close dialog"><i
+          data-lucide="x"></i></button>
+    </div>
+    <form id="habit-form">
+      <label class="field-label" for="habit-name">Habit name</label>
+      <input class="field-input" id="habit-name" name="name" type="text" maxlength="48"
+        placeholder="e.g. Read for 20 minutes" required>
+
+      <label class="field-label" for="habit-category">Category</label>
+      <select class="field-input" id="habit-category" name="category">
+        <option value="Personal">Personal</option>
+        <option value="Health">Health</option>
+        <option value="Study">Study</option>
+        <option value="Fitness">Fitness</option>
+        <option value="Mindfulness">Mindfulness</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label class="field-label">Repeat on</label>
+      <div class="day-picker" id="day-picker" aria-label="Choose repeat days">
+        <button type="button" data-day="1" aria-label="Monday">M</button>
+        <button type="button" data-day="2" aria-label="Tuesday">T</button>
+        <button type="button" data-day="3" aria-label="Wednesday">W</button>
+        <button type="button" data-day="4" aria-label="Thursday">T</button>
+        <button type="button" data-day="5" aria-label="Friday">F</button>
+        <button type="button" data-day="6" aria-label="Saturday">S</button>
+        <button type="button" data-day="0" aria-label="Sunday">S</button>
+      </div>
+      <p class="field-hint">Choose at least one day for this habit.</p>
+
+      <label class="field-label" for="habit-weekly-goal">Weekly goal <span class="field-hint">(optional)</span></label>
+      <select class="field-input" id="habit-weekly-goal" name="weeklyGoal">
+        <option value="0">No weekly goal</option>
+        <option value="1">1 time per week</option>
+        <option value="2">2 times per week</option>
+        <option value="3">3 times per week</option>
+        <option value="4">4 times per week</option>
+        <option value="5">5 times per week</option>
+        <option value="6">6 times per week</option>
+        <option value="7">7 times per week</option>
+      </select>
+      <p class="field-hint">The goal cannot be higher than the number of scheduled days.</p>
+
+      <div class="modal-actions">
+        <button class="secondary-button" id="cancel-dialog" type="button">Cancel</button>
+        <button class="primary-button" type="submit"><i data-lucide="check"></i>Save habit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DATA BACKUP DIALOG -->
+  <dialog class="modal" id="backup-dialog" aria-labelledby="backup-title">
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">YOUR DATA</p>
+        <h2 id="backup-title">Backup & restore</h2>
+      </div>
+      <button class="icon-button" id="close-backup" type="button" aria-label="Close dialog"><i
+          data-lucide="x"></i></button>
+    </div>
+    <p class="modal-copy">Keep a copy of your habits, profile and check-in history, or restore them from a previous
+      Daymark backup.</p>
+
+    <button class="backup-action" id="export-data" type="button">
+      <i class="backup-leading-icon" data-lucide="download"></i>
+      <span><strong>Export backup</strong><small>Download your Daymark data as a JSON file.</small></span>
+      <i class="backup-chevron" data-lucide="chevron-right"></i>
+    </button>
+    <label class="backup-action upload-action">
+      <i class="backup-leading-icon" data-lucide="upload"></i>
+      <span><strong>Restore from backup</strong><small>Choose a Daymark JSON backup file.</small></span>
+      <i class="backup-chevron" data-lucide="chevron-right"></i>
+      <input id="import-data" type="file" accept="application/json,.json" aria-label="Choose backup file">
+    </label>
+    <button class="danger-text" id="clear-data" type="button">Delete all habits, check-ins, skips and notes</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
